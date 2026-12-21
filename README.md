@@ -2,9 +2,13 @@
 
 A voice-and-text AI assistant in a single HTML file, modeled on the TARS robot from Interstellar. Dry, blunt, loyal. It runs entirely in your browser and talks directly to Google's Gemini API.
 
+## Live site
+
+https://tarz01.vercel.app/
+
 ## Quick start
 
-1. Open `tars.html` in a browser. Chrome or Edge works best for voice.
+1. Open the live site above, or open `tars.html` locally in a browser. Chrome or Edge works best for voice.
 2. Paste a free Gemini API key when prompted. Get one at https://aistudio.google.com/apikey (sign in, create an API key).
 3. Type or tap the mic and talk.
 
@@ -39,7 +43,7 @@ Open the gear icon. From there you can adjust humor and honesty, switch voice ou
 
 ## Install on a phone
 
-Host or open the file, then use your browser's "Add to Home Screen". The slab icon is embedded in the page. `tars-icon.png` (512px) and `tars-icon.svg` are the same icon as standalone files.
+Open https://tarz01.vercel.app/ on your phone, then use your browser's "Add to Home Screen". The slab icon is embedded in the page. `tars-icon.png` (512px) and `tars-icon.svg` are the same icon as standalone files.
 
 ## Troubleshooting
 
