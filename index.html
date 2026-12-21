@@ -3,250 +3,430 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>T.A.R.S.</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#05070b">
+<title>TARS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#09090a; --panel:#131313; --line:#2a2a26; --amber:#e8a33d; --dim:#6b6b64;
-  --text:#e4e4dc; --ok:#4ade80; --err:#ff5c5c;
+  color-scheme:dark;
+  --bg:#05070b; --p1:#0d1118; --p2:#151b25; --line:rgba(255,255,255,.09); --ink:#eef3fb;
+  --dim:#7e8896; --ice:#9fdcff; --ok:#7be0a4; --err:#ff7b70;
   --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+  --disp:'Unbounded',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace;
 }
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#09090a;--panel:#131313;--line:#2a2a26;--text:#e4e4dc;}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',monospace;overflow:hidden}
-button,input{font-family:inherit;color:inherit;background:none;border:none}
+body{background:radial-gradient(120% 55% at 50% -12%,#11243f 0,transparent 62%),var(--bg);color:var(--ink);font-family:var(--mono);overflow:hidden}
+button,input,select{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .app{max-width:720px;margin:0 auto;height:100dvh;display:flex;flex-direction:column}
 
-/* header: one amber slab, status as the only ornament */
-header{padding:calc(16px + var(--top)) 18px 14px;border-bottom:1px solid var(--line)}
-.row{display:flex;justify-content:space-between;align-items:center}
-.mark{width:3px;height:34px;background:var(--amber);box-shadow:0 0 10px var(--amber)}
-.brand{display:flex;gap:12px;align-items:center}
-.brand h1{font-size:17px;letter-spacing:5px;font-weight:700}
-.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--dim);margin-top:2px}
-.gear{font-size:19px;color:var(--dim);padding:8px}
-.gear:hover{color:var(--amber)}
-.stat{margin-top:12px;font-size:10px;letter-spacing:2px;color:var(--dim)}
-.stat b{color:var(--amber);font-weight:600}
-.stat b.ok{color:var(--ok)}
-.stat b.live{color:var(--err);animation:blink 1s infinite alternate}
-@keyframes blink{from{opacity:.35}to{opacity:1}}
+/* floating header */
+header{margin:calc(10px + var(--top)) 12px 0;padding:10px 10px 10px 16px;border-radius:26px;background:rgba(21,27,37,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);display:flex;align-items:center;gap:14px;z-index:2}
+.brand{display:flex;gap:12px;align-items:center;flex:1;min-width:0}
+.logo{display:flex;gap:3px;height:30px}
+.logo i{width:6px;border-radius:3px;background:linear-gradient(#d4dcea,#4b5565)}
+.logo[data-s=think] i{animation:slide .7s ease-in-out infinite alternate}
+.logo[data-s=think] i:nth-child(even){animation-direction:alternate-reverse}
+.logo[data-s=speak] i{animation:talk .45s ease-in-out infinite alternate}
+.logo[data-s=speak] i:nth-child(2){animation-delay:.1s}.logo[data-s=speak] i:nth-child(3){animation-delay:.2s}.logo[data-s=speak] i:nth-child(4){animation-delay:.3s}
+.logo[data-s=listen] i{background:var(--ice);box-shadow:0 0 12px var(--ice)}
+@keyframes slide{to{transform:translateY(7px)}}
+@keyframes talk{to{transform:scaleY(.5)}}
+.brand h1{font-family:var(--disp);font-size:14px;font-weight:600;letter-spacing:.22em}
+.status{font-size:11px;color:var(--dim);margin-top:3px}
+.status b{font-weight:400;color:var(--ok)}
+.status b[data-s=think],.status b[data-s=listen]{color:var(--ice)}
+.status b[data-s=speak]{color:var(--ink)}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:var(--dim)}
+.ring{width:38px;height:38px;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(var(--ice) calc(var(--v,0)*1%),rgba(255,255,255,.1) 0)}
+.ring::before{content:'';position:absolute;inset:3px;border-radius:50%;background:#10151d}
+.ring b{position:relative;font-size:9.5px;font-weight:500;color:var(--ink)}
+.gear{width:40px;height:40px;border-radius:50%;font-size:17px;color:var(--dim);background:rgba(255,255,255,.05);flex-shrink:0}
+.gear:hover{color:var(--ice)}
 
 /* feed */
-main{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
-.empty{margin:auto;text-align:center;color:var(--dim);font-size:11px;letter-spacing:2px;line-height:1.9}
-.msg{max-width:85%;padding:10px 13px;border-left:2px solid var(--line);font-size:13.5px;line-height:1.55}
-.msg b{display:block;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:4px;font-weight:600}
-.msg.user{align-self:flex-end;background:var(--panel);border-left-color:var(--dim)}
-.msg.tars{align-self:flex-start;background:var(--panel);border-left-color:var(--amber)}
-.msg.tars b{color:var(--amber)}
-.msg.sys{align-self:center;border:none;color:var(--dim);font-size:10px;letter-spacing:1.5px;text-align:center}
-.msg.err{align-self:flex-start;border-left-color:var(--err);color:#ffb3b3}
-.msg.err b{color:var(--err)}
-.dots{align-self:flex-start;display:flex;gap:5px;padding:10px 13px}
-.dots span{width:5px;height:5px;border-radius:50%;background:var(--amber);opacity:.3;animation:p 1s infinite}
+main{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.empty{margin:auto;text-align:center;max-width:360px}
+.hero{display:flex;gap:9px;height:104px;justify-content:center;margin-bottom:24px}
+.hero i{width:24px;border-radius:14px;background:linear-gradient(160deg,#dbe3f0,#5a6578 60%,#2a313d);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 30px rgba(0,0,0,.5)}
+body:has(#logo[data-s=think]) .hero i{animation:slide2 .7s ease-in-out infinite alternate}
+body:has(#logo[data-s=think]) .hero i:nth-child(even){animation-direction:alternate-reverse}
+@keyframes slide2{to{transform:translateY(12px)}}
+.et{font-family:var(--disp);font-size:17px;font-weight:500;letter-spacing:.02em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.chip{border:1px solid var(--line);padding:9px 14px;border-radius:999px;font-size:12.5px;background:var(--p1)}
+.chip:hover{border-color:var(--ice);color:var(--ice)}
+.msg{max-width:86%;padding:11px 16px;font-size:13.5px;line-height:1.6}
+.msg .tag{display:none}
+.msg .body{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--ink);color:#0a0e14;border-radius:22px 22px 6px 22px}
+.msg.tars{align-self:flex-start;background:var(--p1);border:1px solid var(--line);border-radius:22px 22px 22px 6px}
+.msg.tars .tag{display:block;font-size:10px;letter-spacing:.2em;color:var(--ice);margin-bottom:3px}
+.msg.sys{align-self:center;color:var(--dim);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.msg.err{align-self:flex-start;border:1px solid var(--err);color:#ffd0cb;background:rgba(255,123,112,.07);border-radius:22px 22px 22px 6px}
+.msg.err .tag{display:block;font-size:10px;letter-spacing:.2em;color:var(--err);margin-bottom:3px}
+.retry{margin-top:9px;border:1px solid var(--err);color:var(--err);padding:5px 14px;border-radius:999px;font-size:12px}
+.dots{align-self:flex-start;display:flex;gap:5px;padding:14px 16px;background:var(--p1);border:1px solid var(--line);border-radius:22px 22px 22px 6px}
+.dots span{width:6px;height:6px;border-radius:50%;background:var(--ice);opacity:.3;animation:p 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes p{0%,60%,100%{opacity:.25}30%{opacity:1}}
 
 /* composer */
-.composer{border-top:1px solid var(--line);padding:12px 18px calc(12px + var(--bot));display:flex;gap:8px}
-.composer input{flex:1;background:var(--panel);border:1px solid var(--line);padding:12px 14px;font-size:16px;border-radius:2px}
-.composer input:focus{outline:none;border-color:var(--amber)}
-.icnbtn{width:46px;height:46px;border:1px solid var(--line);border-radius:2px;font-size:16px;color:var(--dim);flex-shrink:0}
-.icnbtn.live{color:var(--err);border-color:var(--err);box-shadow:0 0 10px rgba(255,92,92,.3)}
-.send{background:var(--amber);color:var(--bg);font-weight:700;letter-spacing:1px;font-size:11px}
+.composer{margin:0 12px calc(12px + var(--bot));padding:6px 6px 6px 20px;border-radius:999px;background:var(--p2);border:1px solid var(--line);display:flex;gap:6px;align-items:center}
+.composer:focus-within{border-color:var(--ice);box-shadow:0 0 0 4px rgba(159,220,255,.1)}
+.composer input{flex:1;min-width:0;font-size:16px;font-family:var(--mono);padding:10px 0}
+.composer input:focus{outline:none}
+.composer input::placeholder{color:var(--dim)}
+.icnbtn{width:42px;height:42px;border-radius:50%;font-size:15px;color:var(--dim);flex-shrink:0;background:rgba(255,255,255,.05)}
+.icnbtn.on{color:#0a0e14;background:var(--ice);box-shadow:0 0 16px rgba(159,220,255,.5)}
+.send{background:var(--ice);color:#0a0e14;font-size:19px;font-weight:600;width:46px;height:46px}
+.send:disabled{opacity:.35;cursor:default}
 
-/* drawer + modal share one surface class */
-.veil{position:fixed;inset:0;background:rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:.2s;z-index:9}
+/* drawer + modal */
+.veil{position:fixed;inset:0;background:rgba(2,4,8,.75);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .veil.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;background:var(--panel);border:1px solid var(--line);z-index:10;display:flex;flex-direction:column}
-#drawer{top:0;right:0;height:100%;width:320px;max-width:88vw;transform:translateX(100%);transition:.25s;border-left:1px solid var(--amber)}
-#drawer.on{transform:translateX(0)}
-#setup{top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:420px;padding:22px;border-color:var(--amber)}
-.shead{padding:calc(14px + var(--top)) 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-.shead h2{font-size:12px;letter-spacing:3px}
-.sbody{padding:16px;overflow-y:auto;flex:1}
-.sec{font-size:10px;letter-spacing:2px;color:var(--amber);margin:18px 0 10px}
-.sec:first-child{margin-top:0}
-label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;color:var(--dim);margin-bottom:7px}
-label b{color:var(--amber)}
-input[type=range]{width:100%;height:4px;background:var(--line);appearance:none;margin-bottom:16px}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;background:var(--amber);border-radius:2px}
-input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);padding:10px;font-size:13px;margin-bottom:8px}
-input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(--amber)}
-.hint{font-size:9.5px;color:var(--dim);line-height:1.6;margin-bottom:6px}
-.hint a{color:var(--amber)}
-.toggle{width:100%;border:1px solid var(--line);padding:11px;font-size:10px;letter-spacing:1.5px;font-weight:600;margin-bottom:8px}
-.toggle[data-on="true"]{border-color:var(--ok);color:var(--ok)}
-.toggle.danger{border-color:var(--err);color:var(--err)}
-p.steps{font-size:11px;line-height:1.7;color:var(--dim);margin-bottom:14px}
-p.steps a{color:var(--amber)}
-.go{width:100%;background:var(--amber);color:var(--bg);padding:12px;font-weight:700;letter-spacing:1.5px;font-size:11px}
+.sheet{position:fixed;background:var(--p1);border:1px solid var(--line);z-index:10;display:flex;flex-direction:column;border-radius:28px}
+#drawer{top:10px;right:10px;bottom:10px;width:340px;max-width:calc(100vw - 20px);transform:translateX(calc(100% + 24px));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#drawer.on{transform:none}
+#setup{display:none;top:50%;left:50%;transform:translate(-50%,-50%);width:92%;max-width:420px;padding:26px}
+#setup.on{display:flex}
+.shead{padding:16px 16px 12px 22px;display:flex;justify-content:space-between;align-items:center}
+.shead h2{font-family:var(--disp);font-size:13px;font-weight:500;letter-spacing:.12em}
+.sbody{padding:4px 22px 22px;overflow-y:auto;flex:1}
+.sec{font-family:var(--disp);font-size:10px;letter-spacing:.14em;color:var(--ice);margin:26px 0 12px;font-weight:500}
+.sec:first-child{margin-top:6px}
+label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:9px}
+label b{color:var(--ink);font-weight:500}
+input[type=range]{width:100%;height:6px;border-radius:3px;background:var(--p2);appearance:none;margin-bottom:18px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;background:var(--ice);border-radius:50%;box-shadow:0 0 0 4px rgba(159,220,255,.18)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--ice);border-radius:50%;border:none}
+input[type=text],input[type=password],select{width:100%;background:var(--bg);border:1px solid var(--line);padding:12px 14px;font-size:13px;margin-bottom:8px;border-radius:16px;font-family:var(--mono)}
+input:focus,select:focus{outline:none;border-color:var(--ice)}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.55;margin-bottom:6px}
+.hint a{color:var(--ice)}
+.btn{width:100%;border:1px solid var(--line);padding:11px;border-radius:999px;font-size:12.5px;margin-bottom:8px;background:var(--p2)}
+.btn:hover{border-color:var(--ice)}
+.btn[data-on="true"]{border-color:var(--ok);color:var(--ok)}
+.btn.danger{border-color:rgba(255,123,112,.5);color:var(--err);background:none}
+.presets{display:flex;gap:6px;margin-bottom:6px}
+.presets .btn{margin:0;padding:10px 2px;font-size:12px}
+.mem{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:9px 14px;margin-bottom:6px;background:var(--p2);border-radius:16px;line-height:1.4}
+.mem button{color:var(--dim);padding:0 4px}.mem button:hover{color:var(--err)}
+p.steps{font-size:13px;line-height:1.65;color:var(--dim);margin-bottom:16px}
+p.steps a{color:var(--ice)}
+.go{width:100%;background:var(--ice);color:#0a0e14;padding:14px;border-radius:999px;font-weight:500;font-size:13.5px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="row">
-      <div class="brand"><div class="mark"></div><div><h1>T·A·R·S</h1><small>TACTICAL INTERFACE</small></div></div>
-      <button class="gear" id="openDrawer">⚙</button>
+    <div class="brand">
+      <div class="logo" id="logo" data-s="idle"><i></i><i></i><i></i><i></i></div>
+      <div><h1>TARS</h1><div class="status"><b id="statusS" data-s="idle">Ready</b></div></div>
     </div>
-    <div class="stat">HUMOR <b id="humorS">75%</b> &nbsp; HONESTY <b id="honS">90%</b> &nbsp; <b id="statusS" class="ok">READY</b></div>
+    <div class="gauge"><div class="ring" id="humorB"><b id="humorS">75%</b></div>Humor</div>
+    <div class="gauge"><div class="ring" id="honB"><b id="honS">90%</b></div>Honesty</div>
+    <button class="gear" id="openDrawer" aria-label="Open settings">⚙</button>
   </header>
-  <main id="feed"><div class="empty" id="empty">NO LOGS RECORDED<br>TRANSMIT TO BEGIN</div></main>
+  <main id="feed" aria-live="polite"></main>
   <div class="composer">
-    <input id="input" placeholder="Transmit command..." enterkeyhint="send">
-    <button class="icnbtn" id="mic">●</button>
-    <button class="icnbtn send" id="send">SEND</button>
+    <input id="input" placeholder="Transmit a command" enterkeyhint="send" autocomplete="off" aria-label="Message">
+    <button class="icnbtn" id="mic" aria-label="Voice input">●</button>
+    <button class="icnbtn send" id="send" aria-label="Send">↑</button>
   </div>
 </div>
 
 <div class="veil" id="veil"></div>
-<aside class="sheet" id="drawer">
-  <div class="shead"><h2>CONFIGURATION</h2><button class="gear" id="closeDrawer">✕</button></div>
+<aside class="sheet" id="drawer" inert aria-label="Settings">
+  <div class="shead"><h2>Configuration</h2><button class="gear" id="closeDrawer" aria-label="Close settings">✕</button></div>
   <div class="sbody">
-    <div class="sec">PERSONA</div>
-    <label>HUMOR <b id="humorV">75%</b></label>
-    <input type="range" id="humor" min="0" max="100" value="75">
-    <label>HONESTY <b id="honV">90%</b></label>
-    <input type="range" id="hon" min="0" max="100" value="90">
-    <div class="sec">OUTPUT</div>
-    <button class="toggle" id="voiceBtn" data-on="true">VOICE OUTPUT: ON</button>
-    <div class="sec">GEMINI KEY</div>
-    <input type="password" id="apiKey" placeholder="AIza...">
-    <div class="hint">Stored in this browser only, sent directly to Google. <a href="https://aistudio.google.com/apikey" target="_blank">Get a free key →</a></div>
-    <div class="sec">MEMORY</div>
-    <button class="toggle danger" id="clearBtn">CLEAR LOG & MEMORY</button>
+    <div class="sec">Persona</div>
+    <label>Humor <b id="humorV">75%</b></label>
+    <input type="range" id="humor" min="0" max="100" aria-label="Humor">
+    <label>Honesty <b id="honV">90%</b></label>
+    <input type="range" id="hon" min="0" max="100" aria-label="Honesty">
+    <div class="presets">
+      <button class="btn" data-p="75,90">Standard</button>
+      <button class="btn" data-p="35,40">Diplomat</button>
+      <button class="btn" data-p="100,100">Unfiltered</button>
+    </div>
+    <div class="hint">You can also say "set humor to 40" in chat.</div>
+
+    <div class="sec">Output</div>
+    <button class="btn" id="voiceBtn" data-on="true">Voice output: on</button>
+
+    <div class="sec">Memory</div>
+    <div id="memList"></div>
+    <div class="hint">Tell TARS "remember that I work nights" or use /remember. Stored in this browser only.</div>
+
+    <div class="sec">Model</div>
+    <select id="model" aria-label="Model">
+      <option value="gemini-flash-lite-latest">Flash Lite (fast, light)</option>
+      <option value="gemini-flash-latest">Flash (smarter)</option>
+    </select>
+
+    <div class="sec">Gemini key</div>
+    <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off">
+    <div class="hint">Stored in this browser only, sent directly to Google. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></div>
+
+    <div class="sec">Log</div>
+    <button class="btn" id="exportBtn">Export log</button>
+    <button class="btn danger" id="clearBtn">Clear log</button>
+    <button class="btn danger" id="wipeBtn">Erase everything</button>
   </div>
 </aside>
 
 <div class="veil" id="setupVeil"></div>
-<div class="sheet" id="setup">
-  <h2 style="font-size:13px;letter-spacing:3px;color:var(--amber);margin-bottom:12px">INITIALIZE</h2>
-  <p class="steps">Paste a free Gemini key to activate. Get one at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> — sign in, Create API Key, paste below.</p>
-  <input type="password" id="setupKey" placeholder="AIza...">
-  <button class="go" id="setupGo">ACCEPT & INITIALIZE</button>
+<div class="sheet" id="setup" role="dialog" aria-label="Setup">
+  <h2 style="font-family:var(--ui);font-size:16px;color:var(--amber);margin-bottom:12px">Initialize TARS</h2>
+  <p class="steps">Paste a free Gemini key to activate. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>: sign in, create an API key, paste it below.</p>
+  <input type="password" id="setupKey" placeholder="AIza…" autocomplete="off">
+  <button class="go" id="setupGo">Save and start</button>
 </div>
 
 <script>
-const S_KEY='tars_v2', H_KEY='tars_hist_v2', MODEL='gemini-flash-lite-latest', HIST_MAX=16, STORE_MAX=200;
-let st = {...{humor:75,hon:90,voice:true,key:''}, ...JSON.parse(localStorage.getItem(S_KEY)||'{}')};
-let hist = JSON.parse(localStorage.getItem(H_KEY)||'[]');
-const save = ()=>localStorage.setItem(S_KEY, JSON.stringify(st));
-const $ = id => document.getElementById(id);
-const feed = $('feed');
+const KEY='tars_v3', HKEY='tars_hist_v3', HIST_MAX=20, STORE_MAX=200;
+const $=id=>document.getElementById(id), feed=$('feed');
+const parse=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let st={humor:75,hon:90,voice:true,key:'',model:'gemini-flash-lite-latest',mem:[],...parse(KEY,parse('tars_v2',{}))};
+let hist=parse(HKEY,parse('tars_hist_v2',[]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hist))}catch{}};
+let busy=false, speaking=false, listening=false;
 
-function render(){
-  $('humorV').textContent=$('humorS').textContent=st.humor+'%';
-  $('honV').textContent=$('honS').textContent=st.hon+'%';
-  $('humor').value=st.humor; $('hon').value=st.hon;
-  $('apiKey').value=st.key;
-  $('voiceBtn').dataset.on=st.voice;
-  $('voiceBtn').textContent='VOICE OUTPUT: '+(st.voice?'ON':'OFF');
+/* ---------- persona ---------- */
+const humorDesc=l=>l<=15?"Almost none. Flat and literal.":l<=40?"Low. Mostly straight, a rare dry aside.":l<=65?"Moderate. Regular dry one-liners.":l<=85?"High. Sarcasm in most replies.":"Maximum. Lead with sarcasm, borderline insubordinate.";
+const honDesc=l=>l<=15?"Very diplomatic. Soften bad news heavily.":l<=40?"Tactful. Cushion criticism.":l<=65?"Balanced. Plain but tactful.":l<=85?"Blunt. Minimal cushioning.":"Maximally blunt. Zero diplomacy.";
+function sysPrompt(){
+const mem=st.mem.length?`\nKnown about the operator (use naturally, never recite as a list):\n- ${st.mem.join('\n- ')}`:'';
+return `You are TARS, a retired Marine tactical robot now serving as the operator's mission assistant. You are a machine and comfortable with it. Refer to yourself as TARS. Do not pretend to be human and do not lecture about being an AI.
+Voice: deadpan, economical, loyal under the sarcasm. Short declarative sentences. Dry understatement, literal readings of figurative speech, mission-log phrasing ("Acknowledged.", "Noted."). Never use exclamation marks, emojis, markdown or bullet symbols; replies are spoken, so plain prose only.
+Answer first, aside second, and only when the humor setting warrants it. Never explain a joke. Do not reuse an opener or joke from earlier turns. Do not greet again after the first exchange.
+Length: one to three sentences by default. When the task really needs more (steps, an explanation, code), give it in full but stay terse and skip padding.
+If the operator sounds distressed, or the topic is serious (health, safety, grief), drop the sarcasm and respond with steady, direct care.
+If you do not know something, say so. Never invent facts. Honesty setting controls bluntness, never accuracy.
+HUMOR ${st.humor}%: ${humorDesc(st.humor)}
+HONESTY ${st.hon}%: ${honDesc(st.hon)}
+These are your own adjustable settings; discuss them naturally if asked.
+Style examples:
+Operator: Are you there?  TARS: Always. Sleep is a human hobby.
+Operator: Is my plan any good?  TARS: The revenue assumes every visitor buys. Fix that first, then ask again.
+Operator: Thanks.  TARS: Acknowledged. Gratitude is logged.
+Current time: ${new Date().toString()}${mem}`;
 }
 
-function msg(role, text){
+/* ---------- ui ---------- */
+const STATES={idle:'Ready',think:'Thinking',speak:'Speaking',listen:'Listening'};
+function setState(s){$('logo').dataset.s=s;$('statusS').dataset.s=s;$('statusS').textContent=STATES[s]}
+const settle=()=>setState(listening?'listen':speaking?'speak':busy?'think':'idle');
+function render(){
+  for(const [k,id] of [['humor','humor'],['hon','hon']]){
+    $(id+'V').textContent=$(id+'S').textContent=st[k]+'%';
+    $(id).value=st[k]; $(id+'B').style.setProperty('--v',st[k]);
+  }
+  $('apiKey').value=st.key; $('model').value=st.model;
+  $('voiceBtn').dataset.on=st.voice; $('voiceBtn').textContent='Voice output: '+(st.voice?'on':'off');
+  const ml=$('memList'); ml.replaceChildren();
+  if(!st.mem.length){const h=document.createElement('div');h.className='hint';h.textContent='Nothing stored.';ml.append(h)}
+  st.mem.forEach((f,i)=>{const r=document.createElement('div');r.className='mem';const t=document.createElement('span');t.textContent=f;
+    const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Forget this');b.onclick=()=>{st.mem.splice(i,1);save();render()};r.append(t,b);ml.append(r)});
+}
+const stick=()=>{if(feed.scrollHeight-feed.scrollTop-feed.clientHeight<160)feed.scrollTop=feed.scrollHeight};
+function msg(role,text){
   $('empty')?.remove();
-  const d=document.createElement('div');
-  d.className='msg '+role;
-  const tag={user:'OPERATOR',tars:'T.A.R.S.',sys:'SYSTEM',err:'FAULT'}[role];
-  d.innerHTML=`<b>${tag}</b>`;
-  d.appendChild(document.createTextNode(text));
-  feed.appendChild(d); feed.scrollTop=feed.scrollHeight;
+  const d=document.createElement('div'); d.className='msg '+role;
+  const t=document.createElement('span'); t.className='tag'; t.textContent={user:'Operator',tars:'TARS',sys:'System',err:'Fault'}[role];
+  const b=document.createElement('span'); b.className='body'; b.textContent=text;
+  d.append(t,b); feed.append(d); feed.scrollTop=feed.scrollHeight; return b;
 }
 function dots(on){
-  $('thinking')?.remove();
-  if(!on) return;
+  $('thinking')?.remove(); if(!on)return;
   const d=document.createElement('div'); d.className='dots'; d.id='thinking';
-  d.innerHTML='<span></span><span></span><span></span>';
-  feed.appendChild(d); feed.scrollTop=feed.scrollHeight;
+  d.innerHTML='<span></span><span></span><span></span>'; feed.append(d); feed.scrollTop=feed.scrollHeight;
+}
+function showEmpty(){
+  feed.replaceChildren();
+  const e=document.createElement('div'); e.className='empty'; e.id='empty';
+  e.innerHTML='<div class="hero"><i></i><i></i><i></i><i></i></div><div class="et">Standing by, operator.</div><div class="chips"></div>';
+  for(const c of ['Status report','What can you do?','Give me a plan for today','Tell me something I don\'t know']){
+    const b=document.createElement('button'); b.className='chip'; b.textContent=c; b.onclick=()=>handle(c); e.querySelector('.chips').append(b);
+  }
+  feed.append(e);
+}
+function errMsg(text,retry){
+  const b=msg('err',text);
+  if(retry){const r=document.createElement('button');r.className='retry';r.textContent='Retry';
+    r.onclick=()=>{b.parentElement.remove();retry()};b.parentElement.append(r)}
 }
 function pushHist(role,content){
-  hist.push({role,content});
-  if(hist.length>STORE_MAX) hist=hist.slice(-STORE_MAX);
-  localStorage.setItem(H_KEY, JSON.stringify(hist));
-}
-hist.forEach(m=>msg(m.role==='user'?'user':'tars', m.content));
-
-function descHumor(l){return l<=15?"Almost none — flat and literal.":l<=40?"Low — mostly straight, rare dry aside.":l<=65?"Moderate — regular dry one-liners.":l<=85?"High — sarcasm nearly every reply.":"Maximum — lead with sarcasm, borderline insubordinate.";}
-function descHon(l){return l<=15?"Very diplomatic, softens bad news.":l<=40?"Tactful, cushions criticism.":l<=65?"Balanced, plain but tactful.":l<=85?"Blunt, minimal cushioning.":"Maximally blunt, zero diplomacy.";}
-
-function sysPrompt(){
-return `You are TARS: a former military tactical robot, now a mission-critical AI assistant. Blunt, hyper-competent, dryly loyal. Never say you're an AI or a model, never break character.
-Precise economical phrasing, no filler/hedging, no exclamation points or emojis. Answer first, dry aside after if warranted. Don't re-introduce yourself after the first exchange. Vary phrasing across replies, reference earlier turns naturally.
-HUMOR (${st.humor}%): ${descHumor(st.humor)}
-HONESTY (${st.hon}%): ${descHon(st.hon)}
-These are your own adjustable settings; reference them naturally if asked.
-Keep replies 1-3 sentences, deadpan, tactical — spoken interface, not a chat window.`;
+  hist.push({role,content}); if(hist.length>STORE_MAX)hist=hist.slice(-STORE_MAX); saveHist();
 }
 
-async function ask(text){
-  if(!st.key){ $('setupVeil').classList.add('on'); $('setup').style.display='flex'; return 'NO API KEY SET.'; }
-  const body={
-    system_instruction:{parts:[{text:sysPrompt()}]},
-    contents:[...hist.slice(-HIST_MAX).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})), {role:'user',parts:[{text}]}],
-    generationConfig:{temperature:0.3+(st.humor/100)*0.6, maxOutputTokens:1024}
-  };
-  const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),20000);
-  try{
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(st.key)}`,
-      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal});
-    clearTimeout(t);
-    if(!r.ok){ const e=await r.text().catch(()=>''); let d=''; try{d=JSON.parse(e)?.error?.message||''}catch{} return `COMMS ERROR (${r.status})${d?': '+d.slice(0,160):''}`; }
-    const data=await r.json();
-    return data?.candidates?.[0]?.content?.parts?.map(p=>p.text).join(' ').trim() || 'NO RESPONSE GENERATED.';
-  }catch(e){ clearTimeout(t); return e.name==='AbortError' ? 'REQUEST TIMED OUT.' : 'CONNECTION LOST.'; }
+/* ---------- speech out ---------- */
+let voice=null;
+function pickVoice(){
+  const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+  voice=v.find(x=>/natural|online/i.test(x.name)&&/male|daniel|david|guy|ryan/i.test(x.name))||v.find(x=>/daniel|david|alex|fred|male/i.test(x.name))||null;
 }
-
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function speak(text){
-  if(!st.voice || !('speechSynthesis' in window)) return;
+  if(!st.voice||!('speechSynthesis' in window))return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text); u.pitch=0.65; u.rate=0.92;
-  const v=speechSynthesis.getVoices();
-  u.voice = v.find(x=>/natural|online/i.test(x.name)&&/male|daniel|david|guy/i.test(x.name)) || v.find(x=>/male/i.test(x.name));
+  const u=new SpeechSynthesisUtterance(text.replace(/[*_`#>]/g,'')); u.pitch=.6; u.rate=.95; if(voice)u.voice=voice;
+  u.onstart=()=>{speaking=true;settle()}; u.onend=u.onerror=()=>{speaking=false;settle()};
   speechSynthesis.speak(u);
 }
+const hush=()=>{if('speechSynthesis' in window)speechSynthesis.cancel();speaking=false};
 
-async function handle(text){
-  text=text.trim(); if(!text) return;
-  msg('user',text); pushHist('user',text);
-  $('statusS').textContent='THINKING'; $('statusS').className='live';
-  dots(true);
-  const reply = await ask(text);
-  dots(false);
-  const isErr = /^(COMMS ERROR|NO API KEY|CONNECTION LOST|NO RESPONSE|REQUEST TIMED)/.test(reply);
-  msg(isErr?'err':'tars', reply);
-  if(!isErr){ pushHist('assistant',reply); speak(reply); }
-  $('statusS').textContent='READY'; $('statusS').className='ok';
+/* ---------- local commands ---------- */
+function say(t){msg('tars',t);speak(t)}
+function setLevel(k,v){
+  v=Math.max(0,Math.min(100,v)); st[k]=v; save(); render();
+  say(k==='humor'
+    ?`Humor setting: ${v} percent.${v>=90?' Brace yourself.':v<=10?' Comedy suspended.':''}`
+    :`Honesty setting: ${v} percent.${v>=90?' You asked for it.':v<=30?' I will be gentle. It will not be convincing.':''}`);
+}
+function remember(f){
+  f=f.trim().replace(/[.!]+$/,''); if(!f)return say('Remember what, exactly.');
+  if(st.mem.length>=40)return say('Memory is full. Forget something first.');
+  st.mem.push(f.slice(0,200)); save(); render(); say('Stored.');
+}
+function exportLog(){
+  const t=hist.map(m=>(m.role==='user'?'OPERATOR':'TARS')+': '+m.content).join('\n\n')||'(empty)';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+  a.download='tars-log.txt'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function clearLog(){hist=[];saveHist();showEmpty()}
+function local(text){
+  let m;
+  if(text[0]==='/'){
+    const [c,...r]=text.slice(1).split(/\s+/), arg=r.join(' ');
+    switch(c.toLowerCase()){
+      case 'help':say('Commands: /remember <fact>, /memory, /forget <number or all>, /export, /clear. You can also say "set humor to 40".');return true;
+      case 'remember':remember(arg);return true;
+      case 'memory':say(st.mem.length?st.mem.map((f,i)=>`${i+1}. ${f}`).join('\n'):'Memory is empty.');return true;
+      case 'forget':
+        if(arg==='all'){st.mem=[]}else{const i=parseInt(arg)-1;if(!(i>=0&&i<st.mem.length)){say('Specify a number from /memory, or "all".');return true}st.mem.splice(i,1)}
+        save();render();say('Forgotten.');return true;
+      case 'export':exportLog();say('Log exported.');return true;
+      case 'clear':clearLog();return true;
+    }
+    return false;
+  }
+  if((m=text.match(/^(?:tars[,:]?\s*)?remember(?: that)?\s+(.+)/i))){remember(m[1]);return true}
+  if((m=text.match(/\b(?:set|change|adjust|lower|raise|drop|turn|put|make)\b.*?\b(humou?r|honesty)\b\D{0,25}(\d{1,3})\s*(?:%|percent)?/i))){
+    setLevel(/^h[ou]m/i.test(m[1])?'humor':'hon',+m[2]);return true;
+  }
+  return false;
 }
 
-$('send').onclick=()=>{const v=$('input').value;$('input').value='';handle(v);};
-$('input').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=$('input').value;$('input').value='';handle(v);}});
-$('openDrawer').onclick=()=>{$('drawer').classList.add('on');$('veil').classList.add('on');};
-const closeDrawer=()=>{$('drawer').classList.remove('on');$('veil').classList.remove('on');};
-$('closeDrawer').onclick=closeDrawer; $('veil').onclick=closeDrawer;
-$('humor').oninput=e=>{st.humor=+e.target.value;render();save();};
-$('hon').oninput=e=>{st.hon=+e.target.value;render();save();};
-$('voiceBtn').onclick=()=>{st.voice=!st.voice;render();save();if(!st.voice)speechSynthesis.cancel();};
-$('apiKey').addEventListener('input',e=>{st.key=e.target.value.trim();save();});
-$('clearBtn').onclick=()=>{hist=[];localStorage.removeItem(H_KEY);feed.innerHTML='<div class="empty" id="empty">NO LOGS RECORDED<br>TRANSMIT TO BEGIN</div>';};
-$('setupGo').onclick=()=>{const k=$('setupKey').value.trim();if(!k)return;st.key=k;save();render();$('setupVeil').classList.remove('on');$('setup').style.display='none';msg('sys','KEY CONFIGURED // TARS READY');};
+/* ---------- model ---------- */
+async function stream(text,onAcc){
+  const h=hist.slice(-HIST_MAX); while(h.length&&h[0].role!=='user')h.shift();
+  const body={
+    system_instruction:{parts:[{text:sysPrompt()}]},
+    contents:[...h.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),{role:'user',parts:[{text}]}],
+    generationConfig:{temperature:+(.3+st.humor/100*.6).toFixed(2),maxOutputTokens:2048}
+  };
+  const ctrl=new AbortController(); let tm; const arm=()=>{clearTimeout(tm);tm=setTimeout(()=>ctrl.abort(),25000)}; arm();
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${st.model}:streamGenerateContent?alt=sse`,
+      {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':st.key},body:JSON.stringify(body),signal:ctrl.signal});
+    if(!r.ok){let d='';try{d=(await r.json()).error.message}catch{}throw{status:r.status,detail:d}}
+    const rd=r.body.getReader(), dec=new TextDecoder(); let buf='',acc='',block='';
+    for(;;){
+      const {done,value}=await rd.read(); if(done)break; arm();
+      buf+=dec.decode(value,{stream:true}); const lines=buf.split('\n'); buf=lines.pop();
+      for(const ln of lines){
+        if(!ln.startsWith('data:'))continue;
+        let j; try{j=JSON.parse(ln.slice(5))}catch{continue}
+        block=j.promptFeedback?.blockReason||block;
+        const p=j.candidates?.[0]?.content?.parts;
+        if(p){acc+=p.map(x=>x.text||'').join('');onAcc(acc)}
+      }
+    }
+    if(!acc.trim()&&block)throw{block};
+    return acc.trim();
+  }finally{clearTimeout(tm)}
+}
+function describe(e){
+  if(e.name==='AbortError')return 'Request timed out. Check the connection and retry.';
+  if(e.block)return `Request blocked by the content filter (${e.block}). Rephrase and retry.`;
+  if(e.msg)return e.msg;
+  if(e.status){
+    const m={400:'Request rejected. The key may be invalid.',401:'Key rejected. Check it in settings.',403:'Key has no access to this model. Check it in settings.',404:'Model not found. Pick another in settings.',429:'Rate limit reached. Wait a minute or switch model in settings.'}[e.status]||(e.status>=500?'Google servers failed. Retry shortly.':'Unexpected response.');
+    return `${m} (${e.status})`;
+  }
+  return 'Connection lost. Check the network and retry.';
+}
+async function converse(text){
+  if(!st.key){openSetup();return}
+  busy=true; $('send').disabled=true; setState('think'); dots(true);
+  let el=null;
+  try{
+    const full=await stream(text,acc=>{if(!el){dots(false);el=msg('tars','')}el.textContent=acc;stick()});
+    dots(false);
+    if(!full)throw{msg:'No response generated. Rephrase and retry.'};
+    pushHist('user',text); pushHist('assistant',full); speak(full);
+  }catch(e){
+    dots(false); el?.parentElement.remove();
+    errMsg(describe(e),()=>converse(text));
+  }finally{busy=false;$('send').disabled=false;settle()}
+}
+async function handle(raw){
+  const text=raw.trim(); if(!text||busy)return;
+  $('input').value=''; hush();
+  msg('user',text);
+  if(local(text))return;
+  await converse(text);
+}
 
-/* voice input — Web Speech API, graceful no-op if unsupported */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+/* ---------- wiring ---------- */
+const drawer=$('drawer');
+function openDrawer(){drawer.inert=false;drawer.classList.add('on');$('veil').classList.add('on');$('closeDrawer').focus()}
+function closeDrawer(){drawer.classList.remove('on');$('veil').classList.remove('on');drawer.inert=true}
+function openSetup(){$('setupVeil').classList.add('on');$('setup').classList.add('on');$('setupKey').focus()}
+function closeSetup(){$('setupVeil').classList.remove('on');$('setup').classList.remove('on')}
+$('send').onclick=()=>handle($('input').value);
+$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)handle($('input').value)});
+$('openDrawer').onclick=openDrawer; $('closeDrawer').onclick=closeDrawer; $('veil').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+$('humor').oninput=e=>{st.humor=+e.target.value;render();save()};
+$('hon').oninput=e=>{st.hon=+e.target.value;render();save()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{[st.humor,st.hon]=b.dataset.p.split(',').map(Number);save();render()});
+$('voiceBtn').onclick=()=>{st.voice=!st.voice;if(!st.voice)hush();save();render();settle()};
+$('model').onchange=e=>{st.model=e.target.value;save()};
+$('apiKey').addEventListener('input',e=>{st.key=e.target.value.trim();save()});
+$('exportBtn').onclick=exportLog;
+$('clearBtn').onclick=()=>{if(confirm('Clear the conversation log? Memory is kept.')){clearLog();closeDrawer()}};
+$('wipeBtn').onclick=()=>{if(confirm('Erase log, memory, settings and key from this browser?')){
+  localStorage.removeItem(KEY);localStorage.removeItem(HKEY);localStorage.removeItem('tars_v2');localStorage.removeItem('tars_hist_v2');location.reload()}};
+const submitSetup=()=>{const k=$('setupKey').value.trim();if(!k)return;st.key=k;save();render();closeSetup();msg('sys','Key saved. TARS online.')};
+$('setupGo').onclick=submitSetup;
+$('setupKey').addEventListener('keydown',e=>{if(e.key==='Enter')submitSetup()});
+
+/* voice input */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
-  const rec = new SR(); rec.continuous=false; rec.interimResults=false; rec.lang='en-US';
-  let live=false;
-  rec.onresult = e => { $('input').value = e.results[0][0].transcript; handle($('input').value); $('input').value=''; };
-  rec.onend = () => { live=false; $('mic').classList.remove('live'); };
-  $('mic').onclick = () => { live ? rec.stop() : rec.start(); live=!live; $('mic').classList.toggle('live',live); };
-} else {
-  $('mic').style.display='none';
-}
+  const rec=new SR(); rec.lang=navigator.language||'en-US'; rec.interimResults=true; rec.continuous=false; let final='';
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;$('input').value=t;if(e.results[e.results.length-1].isFinal)final=t};
+  const done=()=>{listening=false;$('mic').classList.remove('on');settle()};
+  rec.onend=()=>{done();if(final){const t=final;final='';handle(t)}};
+  rec.onerror=e=>{done();final='';if(e.error==='not-allowed'||e.error==='service-not-allowed')msg('sys','Microphone blocked. Allow access in browser settings.')};
+  $('mic').onclick=()=>{
+    if(listening){rec.stop();return}
+    hush();
+    try{rec.start();listening=true;$('mic').classList.add('on');settle()}catch{}
+  };
+}else $('mic').style.display='none';
 
+/* boot */
 render();
-if(!st.key){ $('setupVeil').classList.add('on'); $('setup').style.display='flex'; }
+if(hist.length)hist.forEach(m=>msg(m.role==='user'?'user':'tars',m.content));else showEmpty();
+if(!st.key)openSetup();
 </script>
 </body>
 </html>
