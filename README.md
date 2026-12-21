@@ -8,7 +8,7 @@ https://tarz01.vercel.app/
 
 ## Quick start
 
-1. Open the live site above, or open `tars.html` locally in a browser. Chrome or Edge works best for voice.
+1. Open the live site, the link is given 
 2. Paste a free Gemini API key when prompted. Get one at https://aistudio.google.com/apikey (sign in, create an API key).
 3. Type or tap the mic and talk.
 
